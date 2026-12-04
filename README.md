@@ -17,6 +17,7 @@ The empty edition provides research planning, literature evidence, manuscript re
 
 - Develop a research question and outline from your materials, compare method options, and identify the evidence still needed. Organize literature by what its inspected sources actually support.
 - Work on the abstract, introduction, related work, problem definition, methodology, experiment setup, results analysis and conclusion separately. Draft one section or assemble a full paper with consistent terminology, notation, numbers and citations.
+- Present new research algorithms with numbered pseudocode, explanatory comments and a walkthrough tied to the displayed lines. Codex includes this when writing the method.
 - Distill section-specific writing guidance from PDF, LaTeX, DOCX, Markdown or text papers, preserving source evidence and the scope of technical definitions.
 - Show which papers have been distilled, detect new, modified or renamed papers, and update guidance incrementally.
 - Import and export completed guidance for another project or computer without carrying the original papers.

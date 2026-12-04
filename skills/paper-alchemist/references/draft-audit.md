@@ -12,7 +12,13 @@ provides writing conventions, never the current study's results.
 paper-alchemist audit-draft draft.md --context paper-context.yaml --module section --out draft.audit.json
 ```
 
-Use the actual module for a single section. Optionally add
+Use the actual module for a single section. Add
+`--require-pseudocode` when the section or assembled paper should present a
+material procedure. It requires recognizable pseudocode with numbering,
+interfaces, comments and nearby line references. Apply [the algorithm review](algorithm-presentation.md#check-the-actual-output)
+to verify the actual decisions, line coverage and rendered page. Caption and
+line numbers recognized as layout are excluded from numeric fact checks.
+Optionally add
 `--terminology-registry registry.json` and `--corpus-prose permitted-sections/`.
 The latter reads permitted extracted `.txt` sections, excludes `full.txt`, and
 reports overlaps of at least 13 consecutive normalized English words. Without
@@ -21,8 +27,9 @@ selected profile or the included corpus; use `--profile` and `--workspace` to
 select another library. Fingerprints contain hashes and source bindings, not
 reference sentences. Active reviewed additions are checked too when their
 records are available. The report states actual and expected reference counts.
-Do not use held-out prose to tune development drafts. If neither supplied prose
-nor fingerprint records are available, copying was not checked.
+Do not use held-out prose to tune development drafts. An empty edition can run
+the other draft checks before a profile is available. Its copy report shows
+whether it had permitted prose or fingerprint records to check.
 
 This is an exact lexical screen within indexed recognized extracted sections
 and any separately reviewed decoded PDF variants. It does not establish semantic

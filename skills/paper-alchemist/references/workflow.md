@@ -77,11 +77,21 @@ For each packet, record only aggregate observations:
 - module-specific comparison or analysis patterns;
 - reusable checks and failure modes.
 
+For methodology, also follow [algorithm presentation](algorithm-presentation.md#distill-the-presentation-from-papers).
+Review the original pages and record how the display, comments and surrounding
+prose work together. Keep these observations separate from prose statistics.
+
 Do not create phrase banks from the papers. Do not quote long passages. Treat filenames as evidence labels, not as author personas.
 
 ## Complete module profiles
 
 Edit `.paper-alchemist/profiles/<name>/<lang>/modules/<module>.md` using the quantitative `.seed.md` file as evidence. Preserve YAML fields and every required H2 heading listed in [schemas.md](schemas.md).
+
+Complete the methodology **Algorithm presentation** heading for each language.
+Distinguish reviewed displays, scoped absences and unresolved cases. For a
+legacy completed profile, preserve the existing evidence and add this synthesis
+when you next have permission to review its methodology sources. The default
+drafting contract also applies to legacy profiles.
 
 Replace all `Pending Agent synthesis` markers with corpus-level findings. Set:
 

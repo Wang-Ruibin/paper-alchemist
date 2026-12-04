@@ -172,6 +172,12 @@ reading scope. Persist the authored JSON annotations through the plugin:
 paper-alchemist record-observations --profile <name> --annotations <agent-authored.json> --reviewer <reviewer-name>
 ```
 
+For new methodology observations, also inspect the original algorithm pages
+and their adjacent explanation. Attach the optional source-bound
+`algorithm_presentation` record described in [algorithm presentation](algorithm-presentation.md#distill-the-presentation-from-papers).
+An omitted field preserves an existing current observation's presentation
+evidence. A changed source or section requires a fresh review.
+
 Each annotation names the included source, language, module and exact section
 hash, plus `reading_scope`, `rhetorical_moves`, `language_and_stance`,
 `evidence_introduction`, `transferable_pattern` and `risks_and_exceptions`.

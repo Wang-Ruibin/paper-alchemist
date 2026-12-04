@@ -110,6 +110,30 @@ def builtin_assets() -> tuple[dict, Path]:
     return manifest, archive
 
 
+def builtin_algorithm_guidance(profile_dir: Path) -> Path | None:
+    """Attach reviewed presentation guidance to its matching validated snapshot."""
+    from .portable import SNAPSHOT
+
+    snapshot_path = profile_dir / SNAPSHOT
+    if profile_dir.name != BUILTIN_PROFILE or not snapshot_path.is_file():
+        return None
+    root = find_skill_source() / "assets" / "corpus"
+    manifest_path = root / "builtin.json"
+    if not manifest_path.is_file():
+        return None
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    if snapshot.get("bundle_source_commit") != manifest.get("source_commit"):
+        return None
+    expected = manifest.get("algorithm_presentation_guidance_sha256")
+    if expected is None:
+        return None
+    path = root / "algorithm-presentation.md"
+    if not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError("Included algorithm presentation guidance checksum mismatch")
+    return path
+
+
 @contextmanager
 def _provision_lock(state: Path) -> Iterator[None]:
     state.mkdir(parents=True, exist_ok=True)
@@ -162,7 +186,7 @@ def ensure_builtin_profile(workspace: Path) -> dict:
             "source_count": info["source_count"], "evidence_mode": "exported-reviewed-snapshot"}
 
 
-def select_generation_profile(profile: str | None, workspace: Path) -> str:
+def select_generation_profile(profile: str | None, workspace: Path, *, allow_empty: bool = False) -> str | None:
     from .profiles import profile_slug, state_root
 
     if profile is not None:
@@ -182,4 +206,6 @@ def select_generation_profile(profile: str | None, workspace: Path) -> str:
         return candidates[0]
     if candidates:
         raise ValueError("Several existing profiles are preserved; choose one explicitly")
+    if allow_empty and not (find_skill_source() / "assets" / "corpus" / "builtin.json").is_file():
+        return None
     return ensure_builtin_profile(workspace)["profile"]

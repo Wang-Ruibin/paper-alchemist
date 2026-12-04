@@ -30,6 +30,20 @@ FIELDS = {
 }
 
 
+def _algorithm_presentation(row: dict, doc: dict) -> dict:
+    evidence = row["algorithm_presentation"]
+    if (row.get("module") != "methodology" or row.get("source_sha256") != doc["sha256"]
+            or not isinstance(evidence, dict) or set(evidence) != {"status", "locations", "notes"}):
+        raise ValueError("Algorithm presentation evidence requires a source-bound methodology annotation")
+    status, locations, notes = evidence["status"], evidence["locations"], evidence["notes"]
+    if (status not in ("present", "absent-in-reviewed-scope", "unresolved")
+            or not isinstance(locations, list) or not locations
+            or any(not isinstance(location, str) or not location.strip() for location in locations)
+            or not isinstance(notes, str) or not notes.strip()):
+        raise ValueError("Record algorithm presentation status, original-source locations and review notes")
+    return {"status": status, "locations": [location.strip() for location in locations], "notes": notes.strip()}
+
+
 def record_observations(workspace: Path, profile: str, annotations: Path,
                         reviewer: str, reviewer_kind: str = "agent") -> dict:
     if not reviewer.strip() or reviewer_kind not in {"agent", "human"}:
@@ -87,7 +101,7 @@ def record_observations(workspace: Path, profile: str, annotations: Path,
         if (metadata.get("language") != language or metadata.get("document_id") != doc["id"]
                 or metadata.get("module") != module):
             raise ValueError("Observation template does not match the source and language")
-        body = content.split("---", 2)[2]
+        body = content.partition("\n---\n")[2]
         semantic_changed = (
             metadata.get("observation_status") != "complete"
             or metadata.get("reading_scope") != scope
@@ -95,6 +109,10 @@ def record_observations(workspace: Path, profile: str, annotations: Path,
             or metadata.get("source_sha256") != doc["sha256"]
             or metadata.get("section_sha256") != digest
         )
+        if "algorithm_presentation" in row:
+            presentation = _algorithm_presentation(row, doc)
+            semantic_changed = semantic_changed or metadata.get("algorithm_presentation") != presentation
+            metadata["algorithm_presentation"] = presentation
         for field, heading in FIELDS.items():
             text = row.get(field)
             if not isinstance(text, str) or len(text.strip()) < 40 or "Pending Agent" in text:
@@ -114,7 +132,7 @@ def record_observations(workspace: Path, profile: str, annotations: Path,
         metadata.update(observation_status="complete", source=row["source"], source_sha256=doc["sha256"],
                         section_sha256=digest, reading_scope=row["reading_scope"],
                         reviewer_kind=reviewer_kind, reviewer=reviewer, reviewed_at=utc_now())
-        prepared.append((path, "---\n" + yaml.safe_dump(metadata, sort_keys=False, allow_unicode=True).strip() + "\n---" + body,
+        prepared.append((path, "---\n" + yaml.safe_dump(metadata, sort_keys=False, allow_unicode=True).strip() + "\n---\n" + body,
                          language, module, row["source"], old_status))
     # Validate every annotation before writing any record in this batch.
     for path, content, language, module, source, old_status in prepared:

@@ -10,6 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Iterable
 
+from .algorithm_presentation import check_algorithm_presentation
 from .context import citation_keys, get_nested, missing_context_fields
 from .extractors import text_encoding_warnings
 from .terminology import terminology_guidance
@@ -227,7 +228,7 @@ def _prose(text: str, *, numeric: bool = False) -> str:
     if numeric:
         text = _math_scientific_numbers(text)
     text = _CITE.sub(mask, text)
-    text = re.sub(r"(?m)^#{1,6}\s+.*$|\\(?:sub)*section\*?\{[^}]*\}|\\label\{[^}]*\}", mask, text)
+    text = re.sub(r"(?m)^#{1,6}\s+.*$|\\(?:sub)*section\*?\{[^}]*\}|\\(?:label|(?:auto|eq|C|c|line|page)?ref)\*?\s*\{[^}]*\}", mask, text)
     # The bibliography argument controls the rendered label width, not a study value.
     text = re.sub(r"\\begin\s*\{thebibliography\}\s*\{[^{}]*\}", mask, text)
     text = re.sub(r"(?m)^\s*\d+[.)]\s+", mask, text)
@@ -436,7 +437,7 @@ def audit_draft(
     text: str, context: dict[str, Any], module: str = "section",
     registry: dict | None = None, corpus: dict[str, str] | None = None,
     semantic_review: dict | None = None,
-    *, copy_index: dict | None = None,
+    *, copy_index: dict | None = None, require_pseudocode: bool = False,
 ) -> dict[str, Any]:
     digest = sha256(text.encode()).hexdigest()
     context_hash = sha256(json.dumps(context, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
@@ -447,6 +448,8 @@ def audit_draft(
 
     if not text.strip():
         issue("empty-draft", "The draft is empty.")
+    algorithm_report, algorithm_issues, display_text = check_algorithm_presentation(text, require_pseudocode)
+    issues.extend(algorithm_issues)
     for match in _MANUSCRIPT_SCAFFOLDING.finditer(text):
         issue("manuscript-scaffolding", "Remove assistant or evaluation framing from the manuscript; keep operational records separate.", offset=match.start())
     for field in missing_context_fields(context, module):
@@ -464,7 +467,7 @@ def audit_draft(
             if key not in authorized:
                 issue("unauthorized-citation", f"Citation is not authorized: {key}", offset=match.start())
     # Numeric citation lists and author-year prose cannot be validated by key.
-    if re.search(r"\[\d+(?:[,;–-]\s*\d+)*\]|\([A-Z][A-Za-z-]+(?: et al\.)?,? \d{4}\)", text):
+    if re.search(r"\[\d+(?:[,;–-]\s*\d+)*\]|\([A-Z][A-Za-z-]+(?: et al\.)?,? \d{4}\)", display_text):
         issue("unmapped-citation", "Map rendered citations to supplied bibliography keys before acceptance.", "review")
     facts = list(_scalars(context.get("research", {})))
     allowed_numbers = {_number_key(match.group()) for _, value in facts
@@ -481,7 +484,7 @@ def audit_draft(
             semantic_status = _validate_semantic_review(semantic_review, digest, context_hash, context, text, issues)
             if semantic_status == "verified":
                 allowed_numbers.update(_derived_values(semantic_review, context, text, issues))
-    numeric_prose = _prose(text, numeric=True)
+    numeric_prose = _prose(display_text, numeric=True)
     bibliography_keys = []
     for start, end, key in _bibliography_entries(text):
         bibliography_keys.append(key)
@@ -542,6 +545,7 @@ def audit_draft(
         "module": module, "automated_checks_pass": mechanical_pass,
         "semantic_review_status": semantic_status,
         "ready_after_review": mechanical_pass and semantic_status == "verified",
+        "algorithm_presentation": algorithm_report,
         "used_citation_keys": sorted(used), "terminology": terms,
         "bibliography_check": {"mapped_entries": len(bibliography_keys), "mapped_keys": sorted(set(bibliography_keys)),
                                "scope": "Explicitly keyed reference entries use their own authorized citation metadata; those numbers do not become study facts."},

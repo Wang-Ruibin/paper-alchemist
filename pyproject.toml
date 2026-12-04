@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paper-alchemist"
-version = "0.7.0"
+version = "0.8.0"
 description = "Codex research planning, grounded writing and traceable manuscript revision"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -43,12 +43,14 @@ package-dir = { paper_alchemist = "engine" }
 ]
 "share/paper-alchemist/skills/paper-alchemist/assets/corpus" = [
   "skills/paper-alchemist/assets/corpus/*.json",
+  "skills/paper-alchemist/assets/corpus/*.md",
   "skills/paper-alchemist/assets/corpus/*.zip",
 ]
 "share/paper-alchemist/skills/paper-alchemist/assets/corpus/copy-fingerprints" = [
   "skills/paper-alchemist/assets/corpus/copy-fingerprints/*.json",
 ]
 "share/paper-alchemist/skills/paper-alchemist/references" = [
+  "skills/paper-alchemist/references/algorithm-presentation.md",
   "skills/paper-alchemist/references/generation.md",
   "skills/paper-alchemist/references/platforms.md",
   "skills/paper-alchemist/references/schemas.md",

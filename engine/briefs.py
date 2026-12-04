@@ -7,9 +7,11 @@ from typing import Any
 
 import yaml
 
-from .bundled import select_generation_profile
+from .bundled import builtin_algorithm_guidance, select_generation_profile
 from .constants import MODULES, OUTPUT_FORMATS
 from .context import citation_keys, load_context, missing_context_fields
+from .installer import find_skill_source
+from .portable import ALGORITHM_GUIDANCE
 from .profiles import bilingual_blend, state_root, validate_profile
 from .terminology import load_registry, terminology_guidance
 
@@ -111,10 +113,11 @@ def build_generation_brief(
             "content_only": True,
             "operational_records": "separate-from-manuscript",
             "authoring_gaps_are_scientific_limitations": False,
-            "exclude": ["assistant-preface", "AI-notice", "generation-explanation",
+            "exclude": ["assistant-preface", "assistant-AI-disclaimer", "generation-explanation",
                         "task-framing", "writing-reminders", "review-checklist", "unresolved-placeholders"],
             "retain": ["research-argument", "verified-assumptions", "scientific-limitations",
-                       "equations", "figures-and-tables", "references"],
+                       "equations", "algorithm-displays", "figures-and-tables", "references",
+                       "confirmed-publication-declarations"],
         },
         "instructions": [
             "Use only evidenced profile languages. Zero-source guidance is assistance, not observed corpus style.",
@@ -123,7 +126,7 @@ def build_generation_brief(
             "Do not invent claims, contributions, numerical results, significance, limitations, or citations.",
             "Use only allowed_citation_keys.",
             "Bind each cited clause to the reference's supplied support; separate configured benchmark facts from claims about the publication.",
-            "Return submission-form manuscript content directly, without AI notices, assistant explanations, task framing or writing reminders. Keep review/provenance outside the article.",
+            "Return submission-form manuscript content directly. Preserve confirmed publication declarations and keep assistant framing and review records outside the article.",
             "State scientific assumptions, methods, findings and relevant limitations directly; resolve required missing facts before drafting instead of inserting placeholders.",
             "Keep unattached writing materials and unperformed author checks outside research facts and manuscript content; their absence does not establish that the study performed no test or audit.",
             "Describe each component's input and resulting state. Resolve material ambiguity between restarting construction and refilling a residual solution before drafting.",
@@ -132,6 +135,27 @@ def build_generation_brief(
             "Return in chat unless the user explicitly supplied an output path.",
         ],
     }
+    if target_module == "methodology":
+        references = find_skill_source() / "references"
+        guide = references / "zh-CN" if language == "zh" else references
+        result["algorithm_presentation"] = {
+            "applies_when": "The requested text presents this study's own material algorithm or executable procedure.",
+            "guidance": str(guide / "algorithm-presentation.md"),
+            "deliverables": ["main algorithm and essential new subroutines where needed",
+                             "numbered steps, explicit interfaces and selective explanatory comments",
+                             "prose introduction and a line-referenced walkthrough after each display"],
+            "audit": "audit-draft --require-pseudocode for supported LaTeX or Markdown; inspect the rendered lines and check them against verified study evidence.",
+        }
+        reviewed_guidance = profile_dir / ALGORITHM_GUIDANCE
+        if not reviewed_guidance.is_file():
+            reviewed_guidance = builtin_algorithm_guidance(profile_dir)
+        if reviewed_guidance is not None:
+            result["profile_files"]["algorithm_presentation"] = str(reviewed_guidance)
+        result["instructions"].append(
+            "When the requested text presents a material procedure, apply algorithm_presentation by default. "
+            "Write the algorithm displays and their walkthroughs without a separate request. "
+            "Use the existing study materials to verify branches, update order, stopping conditions and what is returned."
+        )
     from .additions import compose_brief
 
     return compose_brief(slug, workspace, result, explicit_registry=explicit_registry)

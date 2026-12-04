@@ -139,6 +139,8 @@ paper-alchemist review-plan --profile <name>
 paper-alchemist record-observations --profile <name> --annotations <agent-authored.json> --reviewer <reviewer-name>
 ```
 
+新增方法观察时，还要检查原算法页和紧邻的说明。按[伪代码写法](algorithm-presentation.md#从参考论文蒸馏写法)附加可选的来源绑定记录 `algorithm_presentation`。已有当前记录中的展示证据会在省略该字段时保留。来源或章节发生变化后，重新审阅。
+
 每项标注包含当前已纳入的来源、语言、模块和精确章节哈希，以及 `reading_scope`、
 `rhetorical_moves`、`language_and_stance`、`evidence_introduction`、
 `transferable_pattern`、`risks_and_exceptions`。可选来源哈希也必须匹配。命令

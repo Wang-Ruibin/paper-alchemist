@@ -89,10 +89,10 @@ def scan_corpus(profile: str, workspace: Path, source: Path | None = None, *, _i
 
 def _metadata(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
-    parts = text.split("---", 2)
-    if not text.startswith("---\n") or len(parts) != 3:
+    yaml_header, boundary, _ = text.partition("\n---\n")
+    if not text.startswith("---\n") or not boundary:
         raise ValueError("Invalid observation metadata")
-    value = yaml.safe_load(parts[1])
+    value = yaml.safe_load(yaml_header[4:])
     if not isinstance(value, dict):
         raise ValueError("Invalid observation metadata")
     return value
@@ -139,6 +139,8 @@ def _observations(directory: Path, cache: Path, doc: dict, language_mode: str = 
                            "module_profile": str(directory / language / "modules" / f"{module}.md")})
             if recorded:
                 result[-1].update(section=None, evidence_mode="exported-reviewed-snapshot")
+            if module == "methodology" and status == "complete" and "algorithm_presentation" in metadata:
+                result[-1]["algorithm_presentation"] = metadata["algorithm_presentation"]
     return result
 
 
@@ -225,7 +227,12 @@ def review_plan(profile: str, workspace: Path, module: str | None = None,
         from .additions import compose_review_plan, registered_additions
 
         if registered_additions(profile, workspace):
-            return compose_review_plan(profile, workspace, result, module, language, include_complete)
+            result = compose_review_plan(profile, workspace, result, module, language, include_complete)
+    if any(row["module"] == "methodology" and row["section"] for row in result["tasks"]):
+        result["methodology_review"] = (
+            "Review pseudocode and surrounding prose in the original source. Record algorithm_presentation "
+            "with status, locations and notes alongside prose observations, then synthesize Algorithm presentation."
+        )
     return result
 
 

@@ -11,13 +11,13 @@
 paper-alchemist audit-draft draft.md --context paper-context.yaml --module section --out draft.audit.json
 ```
 
-单章节使用实际模块名。可加 `--terminology-registry registry.json` 和
+单章节使用实际模块名。章节或全文需要展示核心流程时，添加 `--require-pseudocode`，检查可识别的伪代码、行号、输入输出、注释和附近的行号解读。参照[算法审阅](algorithm-presentation.md#核查实际输出)核对实际决策、解读覆盖和渲染页面。已识别的算法编号和行号属于版面标识，不作为科研数值核查。可加 `--terminology-registry registry.json` 和
 `--corpus-prose permitted-sections/`。后者读取允许使用的 `.txt` 章节，排除
 `full.txt`，报告连续至少 13 个规范化英文词的重合。不指定这个覆盖参数时，命令
 使用选定画像或内置语料中绑定来源的文字指纹；可用 `--profile` 和 `--workspace`
 选择其他资料。指纹只包含哈希及来源绑定，不包含参考句子。启用的已审阅新增指导
 有对应指纹时也会参与检查。报告分别说明实际参照数量和应有数量。不得用最终
-留出文本调优开发初稿。既无指定原文又无指纹记录时，复制检查未执行。
+留出文本调优开发初稿。空白版在画像准备完成前也能执行其他稿件检查，复制报告会显示有无可用原文或指纹。
 
 这是针对索引所含已识别抽取章节及另行审阅的 PDF 解码变体的精确文字重合筛查，
 不证明语义原创性，不覆盖中文正文、未恢复版式或 PDF 的每个区域。将范围及仍然

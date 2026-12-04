@@ -110,7 +110,7 @@ Apply the selected module contract:
 - `introduction`: importance, precise gap, research response, contributions, and optional paper organization.
 - `related-work`: organize cited work by approach or limitation; connect the comparison to the verified gap.
 - `problem-definition`: define entities, assumptions, decisions, constraints, and objective without adding unstated assumptions.
-- `methodology`: explain design rationale before procedural detail; connect components to the verified problem.
+- `methodology`: explain design rationale and state before procedural detail. For a material research algorithm, write its annotated, numbered pseudocode and line-referenced walkthrough by default.
 - `experiment-setup`: state datasets or instances, baselines, metrics, parameters, hardware, seeds, and stopping rules only when supplied.
 - `results-analysis`: report result, comparison, magnitude, uncertainty or test, explanation, and implication; distinguish observation from interpretation.
 - `conclusion`: answer the research problem, summarize verified evidence, state supplied limitations, and avoid unsupported future work.
@@ -129,13 +129,25 @@ initial construction from refill after removal or repair of an existing object.
 Do not make a repeated stage name imply an unstated reset or silently choose a
 material procedure when the supplied account is ambiguous.
 
+Follow [algorithm presentation](algorithm-presentation.md) for a full paper,
+methodology or custom section that describes this study's own procedure. Read
+the `algorithm_presentation` guidance from the brief and any reviewed
+presentation guidance in `profile_files`. Check supplied implementations or
+protocols for state changes and boundary exits. Introduce each display in
+prose, give the actual decisions and interfaces in the display, and explain
+the lines in order after it. Independent checks include readability in the
+rendered output and consistency among the display, equations and prose.
+
 Deliver a manuscript in the form intended for submission. Return its academic
 content directly, without an assistant introduction or appended explanation.
-Exclude AI notices, generation descriptions, task framing, instructions about
+Exclude assistant self-disclaimers, generation descriptions, task framing, instructions about
 allowed facts or citation keys, profile status, checklists and placeholders.
 Resolve required missing facts before drafting; never hide an unresolved gap
 behind a polished invented statement. Keep research-specific assumptions and
 limitations in natural academic prose where they affect the argument.
+Preserve author-confirmed disclosure and declaration sections when the author or
+venue requires them. They report publication facts and belong in the manuscript
+at the location the author or venue specifies.
 
 Keep operational review and provenance in separate records. In synthetic
 evaluation, record the fictional status in the fixture and artifact manifest,
@@ -208,6 +220,12 @@ For a complete draft, normally work in this order:
 
 Draft the abstract last so it reflects the verified body, then place it at the beginning of the assembled document. Preserve terminology, notation, contribution statements, numeric values, and citation keys across sections. Remove accidental repetition between the introduction, methodology, results, and conclusion.
 
+Follow the user's and venue's section order. If the study reports controlled
+component comparisons, give the complete method results first. Explain what
+each control changed, what it held fixed and how that comparison supports the
+component claim. Keep experimental schedules and numerical controls consistent
+with the algorithm and distinguish resource constraints from solver limits.
+
 Check directional references such as “above”, “below” and section numbers after
 assembly. Include a readable local reference list or the user's working
 bibliography mapping when a complete standalone manuscript uses citation keys;
@@ -232,6 +250,10 @@ requires review artifacts. Numeric occurrence and citation-key checks cannot
 certify entailment, technical validity or writing quality. Resolve findings,
 then inspect the module organization and assembled-paper consistency before
 reporting completion.
+
+Where the output presents a material algorithm in a supported format, run this
+audit with `--require-pseudocode` and resolve its structural findings. Check the
+printed line numbers and the meaning and coverage of each explanation.
 
 For LaTeX, compile the actual standalone output when a compiler is available,
 then inspect every rendered page, including references. Resolve

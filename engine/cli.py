@@ -52,6 +52,8 @@ def parser() -> argparse.ArgumentParser:
     audit.add_argument("--terminology-registry", type=Path)
     audit.add_argument("--corpus-prose", type=Path)
     audit.add_argument("--semantic-review", type=Path)
+    audit.add_argument("--require-pseudocode", action="store_true",
+                       help="Require numbered algorithm displays with interfaces, comments and line-referenced explanations")
     audit.add_argument("--profile", help="Profile for source-free copying checks; defaults to the selected or included corpus")
     audit.add_argument("--workspace", type=Path, default=Path.cwd())
     audit.add_argument("--out", type=Path)
@@ -289,14 +291,15 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-draft":
             from .copying import load_profile_fingerprints
 
-            copy_index = (None if args.corpus_prose else load_profile_fingerprints(
-                select_generation_profile(args.profile, args.workspace), args.workspace))
+            copy_profile = (None if args.corpus_prose else
+                            select_generation_profile(args.profile, args.workspace, allow_empty=True))
+            copy_index = load_profile_fingerprints(copy_profile, args.workspace) if copy_profile else None
             result = audit_draft(
                 args.draft.read_text(encoding="utf-8"), load_context(args.context), args.module,
                 load_registry(args.terminology_registry) if args.terminology_registry else None,
                 load_copy_corpus(args.corpus_prose),
                 json.loads(args.semantic_review.read_text(encoding="utf-8")) if args.semantic_review else None,
-                copy_index=copy_index,
+                copy_index=copy_index, require_pseudocode=args.require_pseudocode,
             )
             if args.out:
                 args.out.parent.mkdir(parents=True, exist_ok=True)

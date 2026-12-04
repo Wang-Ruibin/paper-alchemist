@@ -18,6 +18,11 @@ writer inputs prove a missing research experiment or a scientific limitation.
 
 ## Read through complementary perspectives
 
+For the method, trace the actual procedure against the supplied implementation
+or protocol and [review its pseudocode](algorithm-presentation.md#check-the-actual-output).
+Check that the display and its line-referenced prose expose the essential
+decisions and match the problem definition and experimental configuration.
+
 Use the perspectives that matter for this paper: problem and contribution;
 method, assumptions and equations; experimental or proof support; literature
 and novelty; claim strength; organization and language; figures and references.

@@ -681,6 +681,8 @@ def _render_module_seed(
     ]
     for heading in PROFILE_HEADINGS:
         body.extend(["", f"## {heading}", "", "- Pending Agent synthesis."])
+    if module == "methodology":
+        body.extend(["", "## Algorithm presentation", "", "- Pending Agent synthesis."])
     return "\n".join(body).rstrip() + "\n"
 
 
@@ -698,6 +700,8 @@ def _write_packets(
             "",
             "Summarize recurring rhetorical and organizational patterns. Never reproduce long phrases.",
         ]
+        if module == "methodology":
+            lines.extend(["", "Review algorithm displays and nearby explanations on the original pages, including displays displaced from the method text. Record layout, comments, line references and scope separately from prose style."])
         for sample in batch:
             lines.extend(
                 [
@@ -760,7 +764,8 @@ def _write_observations(
             if previous.get("section_sha256") == evidence_hash and previous.get("source_sha256") == sample["source_sha256"]:
                 if previous.get("source") != sample["source"]:
                     previous["source"] = sample["source"]
-                    path.write_text("---\n" + yaml.safe_dump(previous, sort_keys=False, allow_unicode=True).strip() + "\n---" + existing.split("---", 2)[2], encoding="utf-8")
+                    path.write_text("---\n" + yaml.safe_dump(previous, sort_keys=False, allow_unicode=True).strip()
+                                    + "\n---\n" + existing.partition("\n---\n")[2], encoding="utf-8")
                 continue
             if previous.get("observation_status") in {"complete", "stale"}:
                 _retain_observation_history(
@@ -768,8 +773,9 @@ def _write_observations(
                     path.read_bytes(), overwrite=previous.get("observation_status") == "complete",
                 )
                 previous.update(observation_status="stale", source_sha256=sample["source_sha256"], section_sha256=evidence_hash)
-                body = existing.split("---", 2)[-1]
-                path.write_text("---\n" + yaml.safe_dump(previous, sort_keys=False).strip() + "\n---" + body, encoding="utf-8")
+                previous.pop("algorithm_presentation", None)
+                body = existing.partition("\n---\n")[2]
+                path.write_text("---\n" + yaml.safe_dump(previous, sort_keys=False).strip() + "\n---\n" + body, encoding="utf-8")
                 continue
         metadata = {
             "document_id": sample["document_id"],
@@ -1143,10 +1149,10 @@ def _render_conflicts(profile: str, quality: dict[str, Any]) -> str:
 def _frontmatter(content: str) -> dict[str, Any]:
     if not content.startswith("---\n"):
         raise ValueError("missing YAML frontmatter")
-    parts = content.split("---", 2)
-    if len(parts) < 3:
+    yaml_header, boundary, _ = content.partition("\n---\n")
+    if not boundary:
         raise ValueError("unclosed YAML frontmatter")
-    data = yaml.safe_load(parts[1]) or {}
+    data = yaml.safe_load(yaml_header[4:]) or {}
     if not isinstance(data, dict):
         raise ValueError("frontmatter must be a mapping")
     return data

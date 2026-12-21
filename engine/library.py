@@ -141,6 +141,8 @@ def _observations(directory: Path, cache: Path, doc: dict, language_mode: str = 
                 result[-1].update(section=None, evidence_mode="exported-reviewed-snapshot")
             if module == "methodology" and status == "complete" and "algorithm_presentation" in metadata:
                 result[-1]["algorithm_presentation"] = metadata["algorithm_presentation"]
+            if module in {"experiment-setup", "results-analysis"} and status == "complete" and "experiment_presentation" in metadata:
+                result[-1]["experiment_presentation"] = metadata["experiment_presentation"]
     return result
 
 
@@ -232,6 +234,12 @@ def review_plan(profile: str, workspace: Path, module: str | None = None,
         result["methodology_review"] = (
             "Review pseudocode and surrounding prose in the original source. Record algorithm_presentation "
             "with status, locations and notes alongside prose observations, then synthesize Algorithm presentation."
+        )
+    if any(row["module"] in {"experiment-setup", "results-analysis"} and row["section"] for row in result["tasks"]):
+        result["experiment_review"] = (
+            "Inspect original experiment tables, captions, footnotes, prose and appendices. "
+            "Record experiment_presentation with status, locations and notes, then synthesize "
+            "Experimental results presentation. Use --all to revisit legacy complete observations with source pages."
         )
     return result
 

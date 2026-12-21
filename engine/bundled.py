@@ -110,7 +110,7 @@ def builtin_assets() -> tuple[dict, Path]:
     return manifest, archive
 
 
-def builtin_algorithm_guidance(profile_dir: Path) -> Path | None:
+def builtin_presentation_guidance(profile_dir: Path, filename: str) -> Path | None:
     """Attach reviewed presentation guidance to its matching validated snapshot."""
     from .portable import SNAPSHOT
 
@@ -125,12 +125,12 @@ def builtin_algorithm_guidance(profile_dir: Path) -> Path | None:
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     if snapshot.get("bundle_source_commit") != manifest.get("source_commit"):
         return None
-    expected = manifest.get("algorithm_presentation_guidance_sha256")
+    expected = manifest.get(Path(filename).stem.replace("-", "_") + "_guidance_sha256")
     if expected is None:
         return None
-    path = root / "algorithm-presentation.md"
+    path = root / filename
     if not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
-        raise ValueError("Included algorithm presentation guidance checksum mismatch")
+        raise ValueError(f"Included guidance checksum mismatch: {filename}")
     return path
 
 

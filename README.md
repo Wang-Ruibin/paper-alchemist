@@ -138,7 +138,7 @@ Exports include reviewed writing rules, terminology and source records, without 
 - Setup prepares a private runtime; ordinary writing commands do not download one. Windows and WSL use separate environments. No virtual-environment activation is needed.
 - The interpreter is downloaded for the current platform, rather than copying a developer's virtual environment into the plugin. An offline computer needs a prepared runtime for the same system and architecture; online setup is not an offline bundle.
 - Papers and research materials stay in your project. Local scripts do not call an additional model API; material read by Codex is still processed by the Codex service you use.
-- Literature discovery uses the host's available search tools and public queries. Without source access, uninspected references remain unresolved. This release supports native Codex installation; its workflow guidance and local file contracts are reusable, while other hosts have not been validated.
+- Literature discovery uses the host's available search tools and public queries. Without source access, uninspected references remain unresolved. Choose the default full-paper workflow, individual parts or a custom subsection in the same Skill. Claude Code, Gemini CLI, Kimi Code and OpenCode use the portable package. [Installation and invocation](skills/paper-alchemist/references/platforms.md)
 - Do not invent methods, data, contributions, significance or references. Copy screening and automated review have limits; verify the research and target journal requirements before submission.
 
 ## Troubleshooting

@@ -30,17 +30,23 @@ FIELDS = {
 }
 
 
-def _algorithm_presentation(row: dict, doc: dict) -> dict:
-    evidence = row["algorithm_presentation"]
-    if (row.get("module") != "methodology" or row.get("source_sha256") != doc["sha256"]
+_PRESENTATION_MODULES = {
+    "algorithm_presentation": {"methodology"},
+    "experiment_presentation": {"experiment-setup", "results-analysis"},
+}
+
+
+def _presentation(row: dict, doc: dict, field: str) -> dict:
+    evidence = row[field]
+    if (row["module"] not in _PRESENTATION_MODULES[field] or row.get("source_sha256") != doc["sha256"]
             or not isinstance(evidence, dict) or set(evidence) != {"status", "locations", "notes"}):
-        raise ValueError("Algorithm presentation evidence requires a source-bound methodology annotation")
+        raise ValueError(f"{field} requires a source-bound annotation for a matching module")
     status, locations, notes = evidence["status"], evidence["locations"], evidence["notes"]
     if (status not in ("present", "absent-in-reviewed-scope", "unresolved")
             or not isinstance(locations, list) or not locations
             or any(not isinstance(location, str) or not location.strip() for location in locations)
             or not isinstance(notes, str) or not notes.strip()):
-        raise ValueError("Record algorithm presentation status, original-source locations and review notes")
+        raise ValueError(f"Record {field} status, original-source locations and review notes")
     return {"status": status, "locations": [location.strip() for location in locations], "notes": notes.strip()}
 
 
@@ -109,10 +115,12 @@ def record_observations(workspace: Path, profile: str, annotations: Path,
             or metadata.get("source_sha256") != doc["sha256"]
             or metadata.get("section_sha256") != digest
         )
-        if "algorithm_presentation" in row:
-            presentation = _algorithm_presentation(row, doc)
-            semantic_changed = semantic_changed or metadata.get("algorithm_presentation") != presentation
-            metadata["algorithm_presentation"] = presentation
+        for field in _PRESENTATION_MODULES:
+            if field not in row:
+                continue
+            presentation = _presentation(row, doc, field)
+            semantic_changed = semantic_changed or metadata.get(field) != presentation
+            metadata[field] = presentation
         for field, heading in FIELDS.items():
             text = row.get(field)
             if not isinstance(text, str) or len(text.strip()) < 40 or "Pending Agent" in text:

@@ -81,6 +81,10 @@ For methodology, also follow [algorithm presentation](algorithm-presentation.md#
 Review the original pages and record how the display, comments and surrounding
 prose work together. Keep these observations separate from prose statistics.
 
+For experimental setup and results analysis, follow [experiment presentation](experiment-presentation.md).
+Inspect table bodies, footnotes, adjoining interpretation and supplements.
+Use the source-bound observation field and synthesize **Experimental results presentation**.
+
 Do not create phrase banks from the papers. Do not quote long passages. Treat filenames as evidence labels, not as author personas.
 
 ## Complete module profiles

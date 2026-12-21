@@ -7,11 +7,11 @@ from typing import Any
 
 import yaml
 
-from .bundled import builtin_algorithm_guidance, select_generation_profile
+from .bundled import builtin_presentation_guidance, select_generation_profile
 from .constants import MODULES, OUTPUT_FORMATS
 from .context import citation_keys, load_context, missing_context_fields
 from .installer import find_skill_source
-from .portable import ALGORITHM_GUIDANCE
+from .portable import ALGORITHM_GUIDANCE, EXPERIMENT_GUIDANCE
 from .profiles import bilingual_blend, state_root, validate_profile
 from .terminology import load_registry, terminology_guidance
 
@@ -135,9 +135,21 @@ def build_generation_brief(
             "Return in chat unless the user explicitly supplied an output path.",
         ],
     }
-    if target_module == "methodology":
+    if module in {"methodology", "experiment-setup", "results-analysis", "section"}:
         references = find_skill_source() / "references"
         guide = references / "zh-CN" if language == "zh" else references
+    for field, filename, modules in (
+        ("algorithm_presentation", ALGORITHM_GUIDANCE, {"methodology"}),
+        ("experiment_presentation", EXPERIMENT_GUIDANCE, {"experiment-setup", "results-analysis", "section"}),
+    ):
+        if target_module not in modules and module not in modules:
+            continue
+        reviewed = profile_dir / filename
+        if not reviewed.is_file():
+            reviewed = builtin_presentation_guidance(profile_dir, filename)
+        if reviewed is not None:
+            result["profile_files"][field] = str(reviewed)
+    if target_module == "methodology":
         result["algorithm_presentation"] = {
             "applies_when": "The requested text presents this study's own material algorithm or executable procedure.",
             "guidance": str(guide / "algorithm-presentation.md"),
@@ -146,15 +158,20 @@ def build_generation_brief(
                              "prose introduction and a line-referenced walkthrough after each display"],
             "audit": "audit-draft --require-pseudocode for supported LaTeX or Markdown; inspect the rendered lines and check them against verified study evidence.",
         }
-        reviewed_guidance = profile_dir / ALGORITHM_GUIDANCE
-        if not reviewed_guidance.is_file():
-            reviewed_guidance = builtin_algorithm_guidance(profile_dir)
-        if reviewed_guidance is not None:
-            result["profile_files"]["algorithm_presentation"] = str(reviewed_guidance)
         result["instructions"].append(
             "When the requested text presents a material procedure, apply algorithm_presentation by default. "
             "Write the algorithm displays and their walkthroughs without a separate request. "
             "Use the existing study materials to verify branches, update order, stopping conditions and what is returned."
+        )
+    if module in {"experiment-setup", "results-analysis", "section"}:
+        result["experiment_presentation"] = {
+            "applies_when": "The requested text plans, presents, or assesses computational results.",
+            "guidance": str(guide / EXPERIMENT_GUIDANCE),
+            "audit": "Check the final table inventory, evidence, comparison units, coverage and links to contribution claims.",
+        }
+        result["instructions"].append(
+            "For applicable experimental sections, use experiment_presentation to plan comparator and group detail, "
+            "per-configuration evidence and separate component comparisons."
         )
     from .additions import compose_brief
 

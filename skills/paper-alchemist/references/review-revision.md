@@ -18,6 +18,10 @@ writer inputs prove a missing research experiment or a scientific limitation.
 
 ## Read through complementary perspectives
 
+Check the assembled draft's actual tables, comparator coverage, groups,
+notes and prose references against [experiment presentation](experiment-presentation.md).
+Locate each omission and the claims affected by it.
+
 For the method, trace the actual procedure against the supplied implementation
 or protocol and [review its pseudocode](algorithm-presentation.md#check-the-actual-output).
 Check that the display and its line-referenced prose expose the essential

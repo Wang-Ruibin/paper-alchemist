@@ -1,4 +1,4 @@
 interface:
   display_name: "Paper Alchemist"
   short_description: "Plan, write, review and revise grounded research"
-  default_prompt: "Use $paper-alchemist to plan research, organize literature evidence, write grounded paper sections or trace manuscript revisions to reviewer comments."
+  default_prompt: "Use $paper-alchemist to write a full paper with the default workflow, choose sections to write, or trace revisions to reviewer comments."

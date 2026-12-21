@@ -683,6 +683,8 @@ def _render_module_seed(
         body.extend(["", f"## {heading}", "", "- Pending Agent synthesis."])
     if module == "methodology":
         body.extend(["", "## Algorithm presentation", "", "- Pending Agent synthesis."])
+    if module in {"experiment-setup", "results-analysis"}:
+        body.extend(["", "## Experimental results presentation", "", "- Pending Agent synthesis."])
     return "\n".join(body).rstrip() + "\n"
 
 
@@ -702,6 +704,8 @@ def _write_packets(
         ]
         if module == "methodology":
             lines.extend(["", "Review algorithm displays and nearby explanations on the original pages, including displays displaced from the method text. Record layout, comments, line references and scope separately from prose style."])
+        if module in {"experiment-setup", "results-analysis"}:
+            lines.extend(["", "Inspect original tables, captions, footnotes and their discussion, including supplementary and continued tables. Record the comparison unit, group axes, denominators, coverage, missing-data conventions and table-to-prose relationship."])
         for sample in batch:
             lines.extend(
                 [
@@ -774,6 +778,7 @@ def _write_observations(
                 )
                 previous.update(observation_status="stale", source_sha256=sample["source_sha256"], section_sha256=evidence_hash)
                 previous.pop("algorithm_presentation", None)
+                previous.pop("experiment_presentation", None)
                 body = existing.partition("\n---\n")[2]
                 path.write_text("---\n" + yaml.safe_dump(previous, sort_keys=False).strip() + "\n---\n" + body, encoding="utf-8")
                 continue

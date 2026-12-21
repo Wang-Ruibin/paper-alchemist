@@ -20,6 +20,7 @@ from .terminology import load_registry
 
 SNAPSHOT = "portable-profile.json"
 ALGORITHM_GUIDANCE = "algorithm-presentation.md"
+EXPERIMENT_GUIDANCE = "experiment-presentation.md"
 _PROFILE_FILES = {
     "source-manifest.json", "quality.json", "terminology.json", "source-catalogue.json",
     "en/integrated.md", "zh/integrated.md", "bilingual/cross-lingual.md", "bilingual/conflicts.md",
@@ -54,7 +55,7 @@ def _allowed(name: str) -> bool:
     if any(":" in p or p.rstrip(". ") != p or p.split(".")[0].casefold() in _RESERVED for p in path.parts):
         return False
     if name.startswith("profile/"):
-        return name.removeprefix("profile/") in _PROFILE_FILES | {ALGORITHM_GUIDANCE}
+        return name.removeprefix("profile/") in _PROFILE_FILES | {ALGORITHM_GUIDANCE, EXPERIMENT_GUIDANCE}
     if name == "cache/section-maps.json":
         return True
     if re.fullmatch(r"cache/copy-fingerprints/[\w-]+\.json", name):
@@ -219,13 +220,14 @@ def export_profile(profile: str, workspace: Path, out: Path, registry: Path | No
     cache = state_root(workspace) / "cache" / name
     payload = {f"profile/{relative}": (profile_dir / relative).read_bytes() for relative in sorted(_PROFILE_FILES)
                if relative not in {"terminology.json", "source-catalogue.json"}}
-    from .bundled import builtin_algorithm_guidance
+    from .bundled import builtin_presentation_guidance
 
-    guide = profile_dir / ALGORITHM_GUIDANCE
-    if not guide.is_file():
-        guide = builtin_algorithm_guidance(profile_dir)
-    if guide is not None:
-        payload[f"profile/{ALGORITHM_GUIDANCE}"] = guide.read_bytes()
+    for filename in (ALGORITHM_GUIDANCE, EXPERIMENT_GUIDANCE):
+        guide = profile_dir / filename
+        if not guide.is_file():
+            guide = builtin_presentation_guidance(profile_dir, filename)
+        if guide is not None:
+            payload[f"profile/{filename}"] = guide.read_bytes()
     observations = []
     for language in ("en", "zh"):
         for module in MODULES:

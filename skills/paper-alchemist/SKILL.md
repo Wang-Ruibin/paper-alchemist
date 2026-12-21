@@ -18,9 +18,11 @@ Use a deterministic local CLI for extraction and validation. The active Agent pe
 - Before reusing a profile for writing, run `scan-corpus` once for its registered folder. Follow [references/incremental.md](references/incremental.md) when changes are detected; preserve an already authorized update scope.
 - For a distillation request, extraction and seed creation are only intermediate results. Say that distillation is complete only after semantic synthesis and integration finish and `validate-profile` returns `generation_ready: true`.
 - Translate internal status into user outcomes. Lead with “the profile is ready for writing” or “the profile still needs work,” then explain included or excluded papers, limitations, and any action the user must take. Show raw fields or commands only when the user asks, when they are useful for reproducibility or troubleshooting, or when the user must run something the Agent cannot execute.
-- Use the Codex-native entrypoint and local Python runtime. Follow the capability fallbacks in [references/research-workflow.md](references/research-workflow.md) when browsing, delegation or rendering is unavailable. Do not require Claude commands, hooks, extra model subscriptions or a multi-agent team.
+- Use the [entrypoint for the current installation](references/platforms.md). Follow the capability fallbacks in [references/research-workflow.md](references/research-workflow.md) when browsing, delegation or rendering is unavailable.
 
 ## Choose the operation
+
+- For writing, use `writing-plan` to load the full-paper workflow or select the requested parts. A clear full-paper request starts the default flow. A named chapter or subsection goes directly to that part. If the request leaves scope open, offer **Full paper**, **Selected parts** (including component analysis), and **Custom section** before drafting. Accept ordinary language and build the relevant module briefs yourself. Follow the [writing workflow](references/generation.md#generate-multiple-sections-or-a-complete-draft).
 
 - For research planning, an end-to-end research/writing task or resuming an existing project, start with [references/research-workflow.md](references/research-workflow.md). Enter at the requested stage, preserve existing decisions and continue authorized work without routine stage-by-stage approval prompts.
 - For finding literature, checking references, building an evidence matrix or a systematic-review request, read [references/literature-evidence.md](references/literature-evidence.md). Literature discovery does not add papers to the style library or authorize study claims automatically.
@@ -33,6 +35,7 @@ Use a deterministic local CLI for extraction and validation. The active Agent pe
 - To reuse a completed profile in another project or move it between computers, read [references/portable.md](references/portable.md). Export/import the reviewed guidance and attached terminology without copying reference-paper prose; continue incremental updates through the normal source-backed workflow.
 - For `abstract`, `introduction`, `related-work`, `problem-definition`, `methodology`, `experiment-setup`, `results-analysis`, `conclusion`, or `section`, read [references/generation.md](references/generation.md).
 - For multiple sections or a complete draft, read [references/generation.md](references/generation.md) and follow its multi-section orchestration rules.
+- For computational experiments, plan and review the table inventory using [experiment presentation](references/experiment-presentation.md). During distillation inspect original experiment displays and their supporting prose, and record the observed structure separately from citation and caption counts.
 - For profile and context file fields, read [references/schemas.md](references/schemas.md).
 - When a reviewed domain terminology registry is available, read [references/terminology.md](references/terminology.md) and attach it to the section brief. Expand ambiguous acronyms before applying model-specific definitions.
 - After drafting or revising, apply [references/draft-audit.md](references/draft-audit.md). Check the actual output and complete a fact-bound semantic review; automatic checks alone cannot accept an article.
@@ -53,7 +56,7 @@ On macOS or Linux (including WSL):
 sh <plugin-root>/runtime/run.sh --version
 ```
 
-Replace `paper-alchemist` in reference examples with this launcher, or invoke `skills/paper-alchemist/scripts/run.py` with the prepared interpreter. Never resolve an older globally installed package in preference to this plugin. For an explicitly requested installation or upgrade, follow the repository's `docs/INSTALL.md`: prepare the private runtime, register the marketplace, install the native plugin, and verify the actual installed copy. Setup reuses compatible Python or prepares a private interpreter; it does not change system PATH. Ordinary commands do not download anything. Optional PDF/OCR or LaTeX system components require their own task scope. If setup was not requested and the runtime is missing, explain the missing step.
+Replace `paper-alchemist` in reference examples with the installed launcher. For a portable Agent Skill, call its own `scripts/run.py` with the prepared Python interpreter. See [installation and verification](references/platforms.md).
 
 ## Preserve the bilingual contract
 

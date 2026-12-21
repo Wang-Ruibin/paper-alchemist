@@ -6,18 +6,18 @@ import json
 import zipfile
 from pathlib import Path
 
-from .installer import find_skill_source
+from .installer import find_skill_source, portable_files
 from .skill_validation import validate_skill_bundle
 
 
 def package_skill(output_dir: Path) -> Path:
     source = find_skill_source()
+    files = portable_files(source)
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "paper-alchemist.skill"
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(source.rglob("*")):
-            if path.is_file() and "__pycache__" not in path.parts:
-                archive.write(path, Path("paper-alchemist") / path.relative_to(source))
+        for path, relative in files:
+            archive.write(path, Path("paper-alchemist") / relative)
     return target
 
 

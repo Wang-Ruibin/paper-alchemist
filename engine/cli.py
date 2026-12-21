@@ -27,6 +27,7 @@ from .profiles import build_profile, integrate_profile, validate_profile
 from .research_workflow import check_workflow
 from .skill_validation import validate_skill_bundle
 from .terminology import load_registry, terminology_guidance
+from .writing_plan import WRITING_PARTS, writing_plan
 
 
 def parser() -> argparse.ArgumentParser:
@@ -157,7 +158,13 @@ def parser() -> argparse.ArgumentParser:
     brief.add_argument("--json", action="store_true")
     brief.add_argument("--out", type=Path)
 
-    installer = sub.add_parser("install", help="Install the Codex skill for local development")
+    writing = sub.add_parser("writing-plan", help="Show the default writing workflow or choose specific sections")
+    writing.add_argument("parts", nargs="*", metavar="PART")
+    writing.add_argument("--language", choices=["en", "zh"], default="zh")
+    writing.add_argument("--section-name")
+    writing.epilog = "Parts: " + ", ".join(("full", *WRITING_PARTS))
+
+    installer = sub.add_parser("install", help="Install the portable Agent Skill")
     installer.add_argument("--agent", choices=sorted(AGENTS), default="codex")
     installer.add_argument("--scope", choices=["user", "project"], default="user")
     installer.add_argument("--project-root", type=Path, default=Path.cwd())
@@ -200,7 +207,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         result: Any
-        if args.command == "check-workflow":
+        if args.command == "writing-plan":
+            if any(part not in {"full", *WRITING_PARTS} for part in args.parts):
+                raise ValueError("Unknown writing part. See writing-plan --help.")
+            print(json.dumps(writing_plan(args.parts, args.language, args.section_name), indent=2))
+        elif args.command == "check-workflow":
             record = load_context(args.record)
             if args.out:
                 protected = {args.record.resolve(), args.draft.resolve(), args.context.resolve()}

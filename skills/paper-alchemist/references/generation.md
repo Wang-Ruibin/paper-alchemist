@@ -198,6 +198,15 @@ When profiles include figure/table patterns, transfer only their rhetorical func
 
 ## Generate multiple sections or a complete draft
 
+Before writing, map each proposed contribution to its specific mechanism or
+result, verified support, intended section and scope. Inventory required tables,
+algorithm displays and supporting files with their planned labels, source and
+prose owner. For computational results use [experiment presentation](experiment-presentation.md).
+When an unresolved parameter, novelty, ablation or comparator question requires
+substantive research, use the project's authorized research workflow, including
+`algorithm-research-lifecycle` when available. Record the affected claim and
+resume it using the verified evidence or a supported narrower claim.
+
 When the user requests several sections, run the full generation workflow separately for each requested module. Reuse confirmed research context, but build a distinct brief and apply the matching module profile for every section.
 
 For a long module, outline its subsections and paragraph purposes before
@@ -207,16 +216,20 @@ record when a fact changes, then revisit every affected unit. Check component
 interfaces and transitions when joining paragraphs; splitting the work does
 not make its factual assumptions independent.
 
-For a complete draft, normally work in this order:
+Use the plan to drive drafting and assembly. Run `writing-plan full` for the
+default computational-paper workflow. Run `writing-plan methodology results-analysis`
+for selected parts, or `writing-plan section --section-name "Neighborhood search"`
+for a custom subsection. Run each listed brief with the corresponding module.
+Component analysis uses the results-analysis brief and the component checks
+listed in the plan. For a standalone part, use confirmed facts from any
+dependent sections and review the requested part at the end.
 
-1. introduction;
-2. related work;
-3. problem definition;
-4. methodology;
-5. experiment setup;
-6. results analysis;
-7. conclusion;
-8. abstract.
+The full plan starts from the method and its experimental evidence, then
+develops the introduction and conclusion and writes the abstract last.
+Assemble the Introduction as continuous prose with the problem definition
+before related work when following the default outline. Present full
+computational results before component analysis, then conclusions, references
+and appendix.
 
 Draft the abstract last so it reflects the verified body, then place it at the beginning of the assembled document. Preserve terminology, notation, contribution statements, numeric values, and citation keys across sections. Remove accidental repetition between the introduction, methodology, results, and conclusion.
 

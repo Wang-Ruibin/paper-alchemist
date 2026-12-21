@@ -16,6 +16,10 @@ and inspect the manuscript locally. Available local evidence can support
 these steps while the cluster is unavailable. Record missing research
 evidence separately and proceed with the independently supported sections.
 
+For a substantive gap, pause the claim. In the project plan record one stable request ID per gap, manuscript, section, claim, baseline, existing evidence, missing comparison, acceptance criteria and current authorization. Invoke [Algorithm Research Lifecycle](https://github.com/Wang-Ruibin/algorithm-research-lifecycle) with that request. Ask for local aggregation first, then a minimal controlled supplement only when the records are insufficient and the project permits it. Reuse pending requests. A wording correction supported by existing evidence stays with the writer.
+
+On return, verify the new local bundle and request against the plan, link the evidence and revise dependent text, tables and conclusions. If the skill or authority is missing, evidence is unchanged or results are inconclusive, report the limitation and narrow or defer the claim. Continue supported work without resubmitting the same request. Never submit the paper automatically.
+
 ## Choose the entry point
 
 Use the user's requested stage: plan, research, write, review, revise or

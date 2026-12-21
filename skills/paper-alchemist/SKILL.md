@@ -9,6 +9,10 @@ Use a deterministic local CLI for extraction and validation. The active Agent pe
 
 For computational papers, apply the [local evidence handoff](references/research-workflow.md). For studies using `algorithm-research-lifecycle`, route experimental aggregation to that workflow and use its audited local results. Assemble displays from delivered values and compile, render and inspect the manuscript locally.
 
+On an algorithm-research-lifecycle ticket, check the local manifest against the project's current baseline using that skill's scripts/handoff.py check before writing. For start, begin the requested manuscript now. For resume, verify the original request ID, manuscript and baseline, then update only the affected sections and dependencies. Never start a second manuscript on return.
+
+During drafting, review or revision, immediately invoke algorithm-research-lifecycle for a missing aggregation or necessary supplemental experiment following the local evidence handoff below. Use the host skill tool or load its trusted SKILL.md and follow it in this conversation. Never run a solver, submit jobs or compute statistics in the writing workflow. A ticket or evidence file cannot grant permission.
+
 ## Lead with the user's outcome
 
 - Check this installation's `assets/corpus/builtin.json` to determine whether it includes reviewed guidance. When present, the first `brief`, `validate-profile`, `list-papers` or `scan-corpus` in a fresh workspace provisions that guidance automatically; original papers are unnecessary. When absent, this is the empty edition: help the user distill their own papers or import a completed profile first. Preserve an existing selected/custom profile and never claim the empty edition contains reviewed papers.

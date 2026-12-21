@@ -7,6 +7,8 @@ description: Plan academic research, organize source-grounded literature, draft 
 
 Use a deterministic local CLI for extraction and validation. The active Agent performs research, semantic distillation, drafting and review. Native packaging and installation target Codex; workflow records and Python commands do not depend on a particular Agent API. Never call an LLM API from the bundled scripts.
 
+For computational papers, apply the [local evidence handoff](references/research-workflow.md). For studies using `algorithm-research-lifecycle`, route experimental aggregation to that workflow and use its audited local results. Assemble displays from delivered values and compile, render and inspect the manuscript locally.
+
 ## Lead with the user's outcome
 
 - Check this installation's `assets/corpus/builtin.json` to determine whether it includes reviewed guidance. When present, the first `brief`, `validate-profile`, `list-papers` or `scan-corpus` in a fresh workspace provisions that guidance automatically; original papers are unnecessary. When absent, this is the empty edition: help the user distill their own papers or import a completed profile first. Preserve an existing selected/custom profile and never claim the empty edition contains reviewed papers.

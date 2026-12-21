@@ -2,6 +2,20 @@
 
 [简体中文](zh-CN/research-workflow.md)
 
+For computational papers using `algorithm-research-lifecycle`, obtain its
+locally available, audited result package before drafting the full paper or a
+section that relies on those results. The package should cover the required
+summary values, per-instance data, comparison rules, coverage and provenance.
+Send missing breakdowns, changed denominators or inconsistent aggregates
+back to that workflow. It owns aggregation and computes the required
+breakdowns locally from audited records. Solver runs and independent
+experiment replay follow the project's cluster rules.
+
+Use delivered values to assemble tables and figures, and compile, render
+and inspect the manuscript locally. Available local evidence can support
+these steps while the cluster is unavailable. Record missing research
+evidence separately and proceed with the independently supported sections.
+
 ## Choose the entry point
 
 Use the user's requested stage: plan, research, write, review, revise or

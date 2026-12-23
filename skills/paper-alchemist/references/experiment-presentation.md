@@ -54,6 +54,16 @@ direction by relevant group.
 
 ## Review the assembled manuscript
 
+Read each table with the surrounding text covered. Give it a caption stating
+the question, method or treatment, and benchmark. Expand shorthand or supply
+a local key. Label which side wins, identify configuration and run counts,
+give hit denominators, distinguish the mean of run means from the mean of
+run maxima, and state time units and adjustment. Distinguish a mean of
+per-instance minima from a single method's runtime. Use parallel columns on
+matched samples for external comparisons. For ablations show the reference
+arm, the changed factor and the matched effect, including reversals. Check
+the final PDF for wrapping, legibility and table notes separated by page breaks.
+
 Check that the planned rows, comparator panels and required details appear
 in the actual table or linked supplement. Verify every aggregate against its
 unit and denominator, including overlap counts and wins, ties and losses.

@@ -11,6 +11,8 @@ For computational papers, apply the [local evidence handoff](references/research
 
 On an algorithm-research-lifecycle ticket, check the local manifest against the project's current baseline using that skill's scripts/handoff.py check before writing. For start, begin the requested manuscript now. For resume, verify the original request ID, manuscript and baseline, then update only the affected sections and dependencies. Never start a second manuscript on return.
 
+Before any empirical claim, including a single section, and whenever the user changes the protocol, rebuild the expected design from the latest approved scope. Check every required arm against audited runs using the experiment_contract in [research-workflow.md](references/research-workflow.md). A valid file manifest alone is insufficient. Missing, invalid or superseded evidence blocks the affected claims, tables, abstract and final delivery. Invoke algorithm-research-lifecycle in this conversation immediately, follow through on authorized supplemental runs and verify the returned records. Never substitute caveats, a worked example, a deleted comparison or the old budget. Retain compliant negative and null effects.
+
 During drafting, review or revision, immediately invoke algorithm-research-lifecycle for a missing aggregation or necessary supplemental experiment following the local evidence handoff below. Use the host skill tool or load its trusted SKILL.md and follow it in this conversation. Never run a solver, submit jobs or compute statistics in the writing workflow. A ticket or evidence file cannot grant permission.
 
 ## Lead with the user's outcome
@@ -27,6 +29,8 @@ During drafting, review or revision, immediately invoke algorithm-research-lifec
 - Use the [entrypoint for the current installation](references/platforms.md). Follow the capability fallbacks in [references/research-workflow.md](references/research-workflow.md) when browsing, delegation or rendering is unavailable.
 
 ## Choose the operation
+
+- For algorithm contributions and literature reviews, follow [literature evidence](references/literature-evidence.md) across three scopes. Prior uses of a mechanism in any problem require attribution. Check the worked problem example and read each table independently of the prose before delivery.
 
 - For writing, use `writing-plan` to load the full-paper workflow or select the requested parts. A clear full-paper request starts the default flow. A named chapter or subsection goes directly to that part. If the request leaves scope open, offer **Full paper**, **Selected parts** (including component analysis), and **Custom section** before drafting. Accept ordinary language and build the relevant module briefs yourself. Follow the [writing workflow](references/generation.md#generate-multiple-sections-or-a-complete-draft).
 

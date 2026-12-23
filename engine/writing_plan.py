@@ -1,6 +1,7 @@
 """Build the writing workflow for a full manuscript or selected sections."""
 
 from .constants import MODULE_TITLES
+from .experiment_contract import ACTION
 
 DEFAULT_ORDER = (
     "methodology", "experiment-setup", "results-analysis", "component-analysis",
@@ -11,6 +12,14 @@ MANUSCRIPT_ORDER = (
     "results-analysis", "component-analysis", "conclusion", "references", "appendix",
 )
 WRITING_PARTS = (*DEFAULT_ORDER, "section")
+PRIOR_ART_CHECK = (
+    "Compare same-problem methods, related problems and analogous mechanisms in other problems. "
+    "Attribute prior uses and limit contributions to supported differences and findings."
+)
+TABLE_CHECK = (
+    "Read each table in isolation: purpose, row unit, comparator, metric definitions, "
+    "denominators, time units, missing values and direction of comparisons."
+)
 
 
 def writing_plan(parts: list[str], language: str, section_name: str | None = None) -> dict:
@@ -21,7 +30,7 @@ def writing_plan(parts: list[str], language: str, section_name: str | None = Non
         raise ValueError("Supply --section-name for a custom section")
     locale = 0 if language == "en" else 1
     needs_experiment_results = full or bool(
-        {"results-analysis", "component-analysis"} & set(parts)
+        {"experiment-setup", "results-analysis", "component-analysis", "abstract", "conclusion", "section"} & set(parts)
     )
     sections = []
     for part in DEFAULT_ORDER if full else parts:
@@ -40,10 +49,13 @@ def writing_plan(parts: list[str], language: str, section_name: str | None = Non
             "brief_module": module,
             "section_name": title if part == "section" else None,
             "checks": {
-                "methodology": ["implementation fidelity", "numbered pseudocode and walkthrough"],
-                "experiment-setup": ["benchmark, coverage, budget and metric definitions"],
-                "results-analysis": ["complete-method comparisons", "group and comparator tables", "per-instance evidence"],
-                "component-analysis": ["matched-budget component comparisons", "effects and limitations"],
+                "introduction": [PRIOR_ART_CHECK, "explain the model with a checked worked figure where useful"],
+                "related-work": [PRIOR_ART_CHECK],
+                "problem-definition": ["check the example, objective and feasibility against the model"],
+                "methodology": [PRIOR_ART_CHECK, "implementation fidelity", "numbered pseudocode and walkthrough"],
+                "experiment-setup": ["benchmark, coverage, budget and metric definitions", TABLE_CHECK],
+                "results-analysis": ["complete-method comparisons", "group and comparator tables", "per-instance evidence", TABLE_CHECK],
+                "component-analysis": ["matched-budget component comparisons", "effects and limitations", TABLE_CHECK],
             }.get(part, ["section purpose and traceable claims"]),
         })
     return {
@@ -52,7 +64,7 @@ def writing_plan(parts: list[str], language: str, section_name: str | None = Non
             "verify evidence and contribution scope",
             *(
                 ["obtain local audited results, table inputs, comparison rules and provenance "
-                 "from algorithm-research-lifecycle when it owns the study's experimental evidence"]
+                 "from algorithm-research-lifecycle when it owns the study's experimental evidence. Compare each arm against the current experiment_contract. On mismatch: " + ACTION]
                 if needs_experiment_results else []
             ),
             "plan sections and required displays",

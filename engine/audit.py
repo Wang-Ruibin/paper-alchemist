@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from .experiment_contract import experiment_gate
+
 import json
 import re
 import unicodedata
@@ -306,6 +308,20 @@ def _tex_comments_masked(text: str) -> str:
     return "".join(value)
 
 
+def _table_readability(text: str) -> Iterable[dict]:
+    """Flag common issues in standard TeX tables for the semantic reviewer."""
+    source = _tex_comments_masked(text)
+    for table in re.finditer(r"\\begin\{(table\*?)\}(.*?)\\end\{\1\}", source, re.S):
+        body = table[2]
+        if not re.search(r"\\caption\s*(?:\[[^]]*\])?\s*\{\s*[^}\s]", body):
+            yield {"code": "review-table-caption", "severity": "review", "offset": table.start(),
+                   "message": "Add a caption identifying what is compared and on which sample."}
+        header = body.partition(r"\begin{tabular")[2].partition(r"\midrule")[0]
+        if re.search(r"\bW\s*&\s*T\s*&\s*L\b|\bHits\s*&|\bMean\s*&\s*Best\b", header, re.I):
+            yield {"code": "review-table-key", "severity": "review", "offset": table.start(),
+                   "message": "Check local definitions of win direction, hit denominator and profit aggregation."}
+
+
 def _tex_table_rows(text: str, start: int, end: int) -> list[list[tuple[int, int]]]:
     rows, row, cell_start, position, depth = [], [], start, start, 0
     while position < end:
@@ -446,10 +462,14 @@ def audit_draft(
     def issue(code: str, message: str, severity: str = "error", **evidence: Any) -> None:
         issues.append({"code": code, "severity": severity, "message": message, **evidence})
 
+    gate = experiment_gate(context, required=module == "results-analysis")
+    if gate["status"] == "blocked":
+        issue("experiment-mismatch", gate["action"], gaps=gate["gaps"])
     if not text.strip():
         issue("empty-draft", "The draft is empty.")
     algorithm_report, algorithm_issues, display_text = check_algorithm_presentation(text, require_pseudocode)
     issues.extend(algorithm_issues)
+    issues.extend(_table_readability(text))
     for match in _MANUSCRIPT_SCAFFOLDING.finditer(text):
         issue("manuscript-scaffolding", "Remove assistant or evaluation framing from the manuscript; keep operational records separate.", offset=match.start())
     for field in missing_context_fields(context, module):
@@ -542,7 +562,7 @@ def audit_draft(
     mechanical_pass = not any(row["severity"] == "error" for row in issues)
     return {
         "schema_version": 1, "draft_sha256": digest, "context_sha256": context_hash,
-        "module": module, "automated_checks_pass": mechanical_pass,
+        "experiment_gate": gate, "module": module, "automated_checks_pass": mechanical_pass,
         "semantic_review_status": semantic_status,
         "ready_after_review": mechanical_pass and semantic_status == "verified",
         "algorithm_presentation": algorithm_report,

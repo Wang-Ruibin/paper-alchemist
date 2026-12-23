@@ -37,6 +37,19 @@ that check was performed.
 
 ## Build a useful evidence matrix
 
+For an algorithm paper, search and discuss three scopes in the review.
+Include alternative approaches to the same problem, structurally related
+problems with different assumptions, and analogous mechanisms used for other
+problems. Search also by action and synonyms without the target problem name.
+For each candidate contribution compare the trigger, input state, action,
+acceptance, stopping rule and returned state against the closest inspected
+prior use. Attribute inherited operations wherever they originated. Applying
+an existing operation to another problem leaves it an inherited operation.
+State only the specific adaptation or empirical question supported by the
+evidence. A favorable ablation measures an effect. It cannot establish priority.
+Record reading limits and unresolved precedents, avoid universal priority
+claims, and carry the same attribution through the abstract and conclusions.
+
 Use a compact matrix with citation key, verified identity/version, study or
 problem setting, method, finding, relevant limitation, reading scope and source
 locator. Add the proposed manuscript claim and its support assessment. Preserve

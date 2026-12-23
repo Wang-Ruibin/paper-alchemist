@@ -6,6 +6,8 @@ completeness of an Agent's claim extraction. It performs no network requests.
 
 from __future__ import annotations
 
+from .experiment_contract import experiment_gate
+
 import json
 import re
 from hashlib import sha256
@@ -264,8 +266,11 @@ def check_workflow(record: Any, text: str, context: dict, workspace: Path,
     for key in unresolved_comments:
         issue("unresolved-comment", "This comment is open or deferred", pending=True, item_id=key)
 
+    gate = experiment_gate(context)
+    if gate["status"] == "blocked":
+        issue("experiment-mismatch", gate["action"], gaps=gate["gaps"])
     return {
-        "schema_version": 1, **hashes, "stage": stage,
+        "experiment_gate": gate, "schema_version": 1, **hashes, "stage": stage,
         "traceability_ready": not any(row["severity"] == "error" for row in issues),
         "registered_claims": len(claims), "registered_artifacts": len(artifacts),
         "registered_reviews": len(review_ids), "registered_comments": len(comments),

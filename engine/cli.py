@@ -350,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
                 )
             else:
                 print(rendered, end="")
+            if result["experiment_gate"]["status"] == "blocked":
+                return 2
         elif args.command == "install":
             result = install(
                 args.agent,

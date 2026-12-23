@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from .experiment_contract import experiment_gate
+
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,7 @@ from .installer import find_skill_source
 from .portable import ALGORITHM_GUIDANCE, EXPERIMENT_GUIDANCE
 from .profiles import bilingual_blend, state_root, validate_profile
 from .terminology import load_registry, terminology_guidance
+from .writing_plan import PRIOR_ART_CHECK, TABLE_CHECK
 
 
 def build_generation_brief(
@@ -135,6 +138,18 @@ def build_generation_brief(
             "Return in chat unless the user explicitly supplied an output path.",
         ],
     }
+    gate = experiment_gate(context, required=module == "results-analysis")
+    result["experiment_gate"] = gate
+    if gate["status"] == "blocked":
+        result["instructions"].insert(0, gate["action"] + " Gaps: " + str(gate["gaps"]))
+        result["task"] = "resolve-experiment-evidence"
+    if module in {"abstract", "introduction", "related-work", "methodology", "conclusion", "section"}:
+        result["instructions"].append(PRIOR_ART_CHECK)
+    if module in {"introduction", "problem-definition"}:
+        result["instructions"].append(
+            "When the model benefits from a worked figure, show a small feasible example in the introduction. "
+            "Check its objective and constraints and explain how to read the figure."
+        )
     if module in {"methodology", "experiment-setup", "results-analysis", "section"}:
         references = find_skill_source() / "references"
         guide = references / "zh-CN" if language == "zh" else references
@@ -167,7 +182,7 @@ def build_generation_brief(
         result["experiment_presentation"] = {
             "applies_when": "The requested text plans, presents, or assesses computational results.",
             "guidance": str(guide / EXPERIMENT_GUIDANCE),
-            "audit": "Check the final table inventory, evidence, comparison units, coverage and links to contribution claims.",
+            "audit": TABLE_CHECK,
         }
         result["instructions"].append(
             "For applicable experimental sections, use experiment_presentation to plan comparator and group detail, "

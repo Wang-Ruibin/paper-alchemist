@@ -61,6 +61,8 @@ def writing_plan(parts: list[str], language: str, section_name: str | None = Non
     return {
         "scope": "full" if full else "selected",
         "before_writing": [
+            "For an existing LaTeX project, run check-latex before editing. Identify the entry, "
+            "owning files, protected content and linked claims.",
             "verify evidence and contribution scope",
             *(
                 ["obtain local audited results, table inputs, comparison rules and provenance "
@@ -74,9 +76,13 @@ def writing_plan(parts: list[str], language: str, section_name: str | None = Non
         "introduction_contains": ["problem-definition", "related-work"] if full else [],
         "after_writing": [
             "verify claims and displays",
+            "Repeat check-latex with the final log and original scope. Resolve stale references, "
+            "review every tracked occurrence and rebuild the actual delivery package.",
             "assemble the manuscript and compile, render and inspect the requested PDF locally",
         ] if full else [
             "verify the selected text and its dependencies",
+            "Compare check-latex reports against the authorized files. Flag dependent claims "
+            "outside scope for review without rewriting them.",
             "compile, render and inspect the selected output locally when PDF is requested",
         ],
     }

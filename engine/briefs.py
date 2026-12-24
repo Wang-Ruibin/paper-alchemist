@@ -128,6 +128,8 @@ def build_generation_brief(
             "Use target-language wording and grammar; transfer only rhetorical functions from the secondary language.",
             "Do not invent claims, contributions, numerical results, significance, limitations, or citations.",
             "Use only allowed_citation_keys.",
+            "For LaTeX revisions run check-latex before and after. Match each repeated value by "
+            "metric, population, budget, unit and aggregation. Preserve unrelated equal values.",
             "Bind each cited clause to the reference's supplied support; separate configured benchmark facts from claims about the publication.",
             "Return submission-form manuscript content directly. Preserve confirmed publication declarations and keep assistant framing and review records outside the article.",
             "State scientific assumptions, methods, findings and relevant limitations directly; resolve required missing facts before drafting instead of inserting placeholders.",

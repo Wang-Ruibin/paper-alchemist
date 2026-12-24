@@ -7,6 +7,8 @@ description: Plan academic research, organize source-grounded literature, draft 
 
 Use a deterministic local CLI for extraction and validation. The active Agent performs research, semantic distillation, drafting and review. Native packaging and installation target Codex; workflow records and Python commands do not depend on a particular Agent API. Never call an LLM API from the bundled scripts.
 
+For any LaTeX project, follow [manuscript maintenance](references/latex-project.md) automatically. Use check-latex to locate active sources and baseline issues before changes and check the final scope and log afterwards. Route read-only questions, submission review, writing, build repair, layout and fact synchronization separately. Respect the requested edit boundary even if related files need attention. Review every local change and the actual delivery archive.
+
 For computational papers, apply the [local evidence handoff](references/research-workflow.md). For studies using `algorithm-research-lifecycle`, route experimental aggregation to that workflow and use its audited local results. Assemble displays from delivered values and compile, render and inspect the manuscript locally.
 
 On an algorithm-research-lifecycle ticket, check the local manifest against the project's current baseline using that skill's scripts/handoff.py check before writing. For start, begin the requested manuscript now. For resume, verify the original request ID, manuscript and baseline, then update only the affected sections and dependencies. Never start a second manuscript on return.

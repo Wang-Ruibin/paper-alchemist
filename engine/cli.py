@@ -38,6 +38,14 @@ def parser() -> argparse.ArgumentParser:
     root.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = root.add_subparsers(dest="command", required=True)
 
+    project = sub.add_parser("check-latex", help="Inspect manuscript inputs, references, log and revision scope")
+    project.add_argument("entry", type=Path)
+    project.add_argument("--before", type=Path, help="Prior JSON report for this entry")
+    project.add_argument("--allow", action="append", default=[], help="Allowed changed file relative to entry")
+    project.add_argument("--track", action="append", default=[], help="Literal fact or term to locate")
+    project.add_argument("--extra", action="append", default=[], help="Relative text supplement or highlights")
+    project.add_argument("--log", type=Path, help="Final compilation log")
+
     workflow_check = sub.add_parser("check-workflow", help="Check registered source evidence and review-to-revision bindings locally")
     workflow_check.add_argument("record", type=Path)
     workflow_check.add_argument("--draft", type=Path, required=True)
@@ -211,6 +219,13 @@ def main(argv: list[str] | None = None) -> int:
             if any(part not in {"full", *WRITING_PARTS} for part in args.parts):
                 raise ValueError("Unknown writing part. See writing-plan --help.")
             print(json.dumps(writing_plan(args.parts, args.language, args.section_name), indent=2))
+        elif args.command == "check-latex":
+            from .latex_project import check_latex
+            prior = json.loads(args.before.read_text(encoding="utf-8-sig")) if args.before else None
+            result = check_latex(args.entry, before=prior, allow=args.allow, track=args.track,
+                                 extra=args.extra, log=args.log)
+            _print_json(result)
+            return 0 if result["checks_pass"] else 2
         elif args.command == "check-workflow":
             record = load_context(args.record)
             if args.out:

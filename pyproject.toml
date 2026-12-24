@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paper-alchemist"
-version = "0.10.0"
+version = "0.11.0"
 description = "Codex research planning, grounded writing and traceable manuscript revision"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -58,6 +58,7 @@ package-dir = { paper_alchemist = "engine" }
   "skills/paper-alchemist/references/workflow.md",
   "skills/paper-alchemist/references/terminology.md",
   "skills/paper-alchemist/references/draft-audit.md",
+  "skills/paper-alchemist/references/latex-project.md",
   "skills/paper-alchemist/references/incremental.md",
   "skills/paper-alchemist/references/portable.md",
   "skills/paper-alchemist/references/research-workflow.md",

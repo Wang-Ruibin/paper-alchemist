@@ -30,7 +30,7 @@ def _clean(text):
                         else re.sub(r"[^\n]", " ", m[0]), text)
 
 
-def check_latex(main: Path, *, before=None, allow=(), track=(), extra=(), log=None):
+def check_latex(main: Path, *, before=None, allow=(), track=(), extra=(), log=None, pdf=None):
     main = main.resolve()
     if log is not None and not log.is_file():
         raise ValueError("Missing build log")
@@ -167,6 +167,7 @@ def check_latex(main: Path, *, before=None, allow=(), track=(), extra=(), log=No
         stack.remove(key)
 
     scan(main, "tex", {"file": main.name, "line": 1})
+    build_time = latest
     for item in extra:
         path = local(item)
         if not path.is_file():
@@ -192,7 +193,7 @@ def check_latex(main: Path, *, before=None, allow=(), track=(), extra=(), log=No
             issue("unmentioned-display", where, obj["label"], "review")
 
     if log is not None:
-        if log.stat().st_mtime_ns < latest:
+        if log.stat().st_mtime_ns < build_time:
             issue("stale-log", {"file": log.name}, "An input is newer than the log")
         lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
         for number, line in enumerate(lines, 1):
@@ -203,6 +204,36 @@ def check_latex(main: Path, *, before=None, allow=(), track=(), extra=(), log=No
                 issue("layout-warning", where, line[:250], "review")
         if not any("Output written on " in line for line in lines):
             issue("unconfirmed-output", {"file": log.name}, "Check process exit and final output", "review")
+
+    page_count = None
+    if pdf is not None:
+        from pypdf import PdfReader
+        from pypdf.errors import PyPdfError
+
+        if not pdf.is_file():
+            raise ValueError("Missing compiled PDF")
+        if pdf.stat().st_mtime_ns < build_time:
+            issue("stale-pdf", {"file": pdf.name}, "An input is newer than the PDF")
+        repeated = re.compile(
+            r"\b(Appendix|Section|Table|Figure|Algorithm|Equation|Chapter)\s+\1"
+            r"\s+(?:[A-Z]\b|\d+|[IVXLCDM]+\b)", re.I)
+        try:
+            with pdf.open("rb") as stream:
+                pages = PdfReader(stream).pages
+                page_count = len(pages)
+                if not page_count:
+                    issue("empty-pdf", {"file": pdf.name}, "No pages")
+                for number, page in enumerate(pages, 1):
+                    visible = " ".join((page.extract_text() or "").split())
+                    where = {"file": pdf.name, "page": number}
+                    if not visible:
+                        issue("no-page-text", where, "Inspect this page visually", "review")
+                    for hit in repeated.finditer(visible):
+                        issue("duplicate-reference-prefix", where, hit[0], "review")
+                    if "??" in visible:
+                        issue("possible-unresolved-reference", where, "Check visible ?? marks", "review")
+        except (OSError, PyPdfError) as exc:
+            raise ValueError("Cannot inspect the supplied PDF") from exc
 
     changed, revisit = [], set()
     if before is not None:
@@ -241,6 +272,6 @@ def check_latex(main: Path, *, before=None, allow=(), track=(), extra=(), log=No
     return dict(entry=main.name, files=files, displays=displays, dependencies=edges, references=uses,
                 changed=changed, revisit=sorted(revisit), candidates=matches, issues=issues,
                 checks_pass=not any(i["severity"] == "error" for i in issues),
-                log_checked=log is not None,
+                log_checked=log is not None, pdf_pages=page_count,
                 limitations="Static literal dependencies plus named extras only. Confirm macro expansion, "
                             "fact identity, untouched files, build success and rendered pages separately.")

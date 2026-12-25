@@ -21,12 +21,14 @@
 
 ```bash
 paper-alchemist check-latex main.tex --extra Highlights.txt --track "42" > ../before.json
-paper-alchemist check-latex main.tex --extra Highlights.txt --track "42" --before ../before.json --allow results.tex --log main.log
+paper-alchemist check-latex main.tex --extra Highlights.txt --track "42" --before ../before.json --allow results.tex --log main.log --pdf main.pdf
 ```
 
 多个文件或短语可重复指定选项。输入文件和允许修改的路径相对于主文件目录，日志和旧报告相对于当前目录。报告含原稿片段，应保密。逐处查看上下文，例如 100 个实例中获胜 42 次和每次运行 42 秒是不同事实。修改前核对数据集、车辆数、算法、种子、停止条件、单位、分母及舍入方式。即使没有出现同一数字，也要检查相关结论。超出授权范围的关联修改单独告知作者。实验冲突交给[研究流程](research-workflow.md)。
 
 ## 核验交付
+
+用 --pdf 指定本次编译的 PDF。复查重复的引用前缀和未解析的问号。若模板已生成附录名称，删除正文中多余的前缀并复编。提取文字无法代替查看版面。
 
 退出码 2 表示输入缺失、引用断裂、越界改动或日志过期等错误。另行审查提醒项。优先消除本次引入的错误，说明原有问题。逐项核对图表和算法的用途、正文解读、编号和数据来源。分清可复现错误、存疑措辞和作者决策。不可凭文风推断作者身份。
 

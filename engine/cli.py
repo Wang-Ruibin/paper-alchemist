@@ -44,6 +44,7 @@ def parser() -> argparse.ArgumentParser:
     project.add_argument("--allow", action="append", default=[], help="Allowed changed file relative to entry")
     project.add_argument("--track", action="append", default=[], help="Literal fact or term to locate")
     project.add_argument("--extra", action="append", default=[], help="Relative text supplement or highlights")
+    project.add_argument("--pdf", type=Path, help="Check visible reference prefixes in this compiled PDF")
     project.add_argument("--log", type=Path, help="Final compilation log")
 
     workflow_check = sub.add_parser("check-workflow", help="Check registered source evidence and review-to-revision bindings locally")
@@ -223,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
             from .latex_project import check_latex
             prior = json.loads(args.before.read_text(encoding="utf-8-sig")) if args.before else None
             result = check_latex(args.entry, before=prior, allow=args.allow, track=args.track,
-                                 extra=args.extra, log=args.log)
+                                 extra=args.extra, log=args.log, pdf=args.pdf)
             _print_json(result)
             return 0 if result["checks_pass"] else 2
         elif args.command == "check-workflow":

@@ -21,12 +21,14 @@ Run the installed entry point before editing, keeping the report outside the man
 
 ```bash
 paper-alchemist check-latex main.tex --extra Highlights.txt --track "42" > ../before.json
-paper-alchemist check-latex main.tex --extra Highlights.txt --track "42" --before ../before.json --allow results.tex --log main.log
+paper-alchemist check-latex main.tex --extra Highlights.txt --track "42" --before ../before.json --allow results.tex --log main.log --pdf main.pdf
 ```
 
 Repeat options for several files or phrases. Input paths and allowed paths are relative to the main file's folder. Log and prior report paths use the current directory. Keep reports private because matches include excerpts. Inspect matching phrases in context. For example, 42 wins out of 100 instances and 42 seconds per run are different facts. Compare dataset, fleet, method, seeds, stopping rule, unit, denominator and rounding before changing either one. Check related claims even if the same number is absent. For an out-of-scope consequence, identify the required change for the author. Send experimental discrepancies to [the research workflow](research-workflow.md).
 
 ## Verify delivery
+
+Use --pdf for the current build. Review repeated reference prefixes and unresolved question marks on the reported pages. If the template already supplies the appendix name, remove the redundant prefix in the source and rebuild. Text extraction cannot replace visual inspection.
 
 Exit 2 indicates an error such as missing input, broken reference, changed file outside scope or stale log. Address review items separately. Resolve newly introduced errors first and disclose pre-existing ones. Check each display's purpose, in-text discussion, numbering and source data. Distinguish reproducible errors from uncertain wording and author decisions. Avoid inferring authorship from prose style.
 

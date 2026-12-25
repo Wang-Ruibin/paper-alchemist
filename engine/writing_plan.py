@@ -76,7 +76,7 @@ def writing_plan(parts: list[str], language: str, section_name: str | None = Non
         "introduction_contains": ["problem-definition", "related-work"] if full else [],
         "after_writing": [
             "verify claims and displays",
-            "Repeat check-latex with the final log and original scope. Resolve stale references, "
+            "Repeat check-latex with the final log, --pdf and original scope. Resolve stale references, "
             "review every tracked occurrence and rebuild the actual delivery package.",
             "assemble the manuscript and compile, render and inspect the requested PDF locally",
         ] if full else [
